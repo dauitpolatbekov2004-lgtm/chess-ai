@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess AI Assistant</title>
+<link rel="stylesheet" href="https://unpkg.com/chessboardjs@1.0.0/www/css/chessboard-1.0.0.min.css">
+<style>
+body{font-family:Arial;background:#172033;color:white;text-align:center;padding:15px}
+main{max-width:480px;margin:auto}
+#board{width:100%;max-width:420px;margin:20px auto}
+button{padding:12px 18px;margin:5px;border:0;border-radius:8px;background:#e0ad45;color:#172033;font-weight:bold}
+#status{padding:12px;background:#26354f;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h2>♟ Chess AI Assistant</h2>
+<p>Шахмат ўйна ва юришларни таҳлил қил.</p>
+<div id="board"></div>
+<p id="status">Доска юкланмоқда...</p>
+<button onclick="undo()">Орқага</button>
+<button onclick="restart()">Қайта бошлаш</button>
+<button onclick="analyze()">AI таҳлил</button>
+<p id="result"></p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://unpkg.com/chessboardjs@1.0.0/www/js/chessboard-1.0.0.min.js"></script>
+<script>
+const game = new Chess();
+let board;
+
+function update(){
+ document.getElementById("status").textContent =
+ game.game_over() ? "Ўйин тугади" :
+ game.turn()==="w" ? "Оқлар юради" : "Қоралар юради";
+}
+
+function onDrop(source,target){
+ const move=game.move({from:source,to:target,promotion:"q"});
+ if(move===null)return "snapback";
+ update();
+ setTimeout(()=>board.position(game.fen()),100);
+}
+
+function restart(){
+ game.reset();
+ board.start();
+ document.getElementById("result").textContent="";
+ update();
+}
+
+function undo(){
+ game.undo();
+ board.position(game.fen());
+ update();
+}
+
+function analyze(){
+ document.getElementById("result").textContent =
+ "Ҳозирги версияда AI таҳлил двигатели уланмаган. Кейинги босқичда Stockfish улаймиз.";
+}
+
+board = Chessboard("board",{
+ position:"start",
+ draggable:true,
+ onDrop:onDrop,
+ pieceTheme:"https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png"
+});
+update();
+</script>
+</body>
+</html>
